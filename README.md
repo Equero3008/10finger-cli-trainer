@@ -59,7 +59,14 @@ lights up, keys you haven't learned yet are greyed out, and a wrong key flashes 
 
 ## Install
 
-Needs Python 3.9+ (the one that comes with macOS is fine).
+With Homebrew:
+
+```bash
+brew install equero3008/tap/zehn
+brew upgrade zehn              # later, to update
+```
+
+From source (needs Python 3.9+, nothing else; the macOS one is fine):
 
 ```bash
 git clone git@github.com:Equero3008/10finger-cli-trainer.git
