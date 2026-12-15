@@ -47,8 +47,14 @@ def lesson_run(store, lesson: course.Lesson) -> Run:
                focus=tuple(lesson.new), again=lambda: lesson_run(store, lesson), again_label="repeat")
 
 
-def smart_run(store) -> Run:
-    chars = course.frontier(store).chars
+SMART_LOCKED = "Smart practice uses the keys you've learned: finish lesson 1 first."
+
+
+def smart_run(store) -> Union[Run, str]:
+    last = course.covered(store)
+    if last is None:
+        return SMART_LOCKED
+    chars = last.chars
     weak = analysis.weak_keys(store.keys, chars)
     text = _gen(store).smart_text(chars, weak, _length(store))
     return Run("smart", "Smart practice", text, ref="smart", keys=chars, focus=tuple(weak),

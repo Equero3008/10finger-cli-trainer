@@ -49,6 +49,19 @@ class StoreTest(unittest.TestCase):
         self.assertEqual(store.lesson_record("home-fj"), {})
         self.assertGreater(store.total_secs(), 0)
 
+    def test_smart_practice_only_uses_covered_keys(self):
+        store = Store(self.path)
+        self.assertIsInstance(flows.smart_run(store), str)  # locked before lesson 1
+        store.record(summary_for("fff jjj", "fff jjj"), "lesson", "home-fj", stars=1)
+        store.record(summary_for("ddd kkk", "ddd kkk"), "lesson", "home-dk", stars=2)
+        for _ in range(10):
+            run = flows.smart_run(store)
+            self.assertLessEqual(set(run.text), set("fjdk "), run.text)
+            self.assertLessEqual(set(run.focus), set("fjdk"))
+        # a completed but failed lesson counts as covered
+        store.record(summary_for("sss lll", "sss lll"), "lesson", "home-sl", stars=0)
+        self.assertLessEqual(set(flows.smart_run(store).text), set("fjdksl "))
+
     def test_unreadable_file_is_kept(self):
         self.path.write_text("{not json", encoding="utf-8")
         store = Store(self.path)

@@ -348,13 +348,14 @@ def current(store) -> Optional[Lesson]:
     return None
 
 
-def frontier(store) -> Lesson:
-    """The lesson after the furthest passed one: what you are working on."""
-    best = 0
-    for lesson in LESSONS:
-        if stars_of(store, lesson) >= 1:
-            best = lesson.index
-    return LESSONS[min(best, len(LESSONS) - 1)]
+def covered(store) -> Optional[Lesson]:
+    """The furthest lesson you have completed at least once (passed or not).
+
+    Its characters are the keys the course has introduced so far; nothing
+    beyond it may show up in practice. None if no lesson was completed yet.
+    """
+    done = [lesson for lesson in LESSONS if store.lesson_record(lesson.key).get("attempts", 0) > 0]
+    return done[-1] if done else None
 
 
 def stars_total(store) -> int:

@@ -34,8 +34,10 @@ class HomeScreen(Screen):
         if key == "lessons":
             return f"{course.passed_count(st)}/{len(course.LESSONS)} passed · ★ {course.stars_total(st)}"
         if key == "smart":
-            chars = course.frontier(st).chars
-            weak = analysis.weak_keys(st.keys, chars)
+            last = course.covered(st)
+            if last is None:
+                return "unlocks after lesson 1"
+            weak = analysis.weak_keys(st.keys, last.chars)
             return "focus: " + "  ".join(analysis.char_name(c) for c in weak) if st.keys else "drills built from your weakest keys"
         if key == "test":
             secs = st.settings["test_seconds"]
