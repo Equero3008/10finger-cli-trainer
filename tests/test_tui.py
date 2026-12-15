@@ -77,6 +77,13 @@ class TuiSmokeTest(unittest.TestCase):
                 self.assertNotIn("Traceback", output)
                 self.assertIn("zehn", output)
 
+    def test_ascii_design(self):
+        for cols, rows in ((100, 34), (80, 24), (56, 16)):
+            with self.subTest(size=(cols, rows)):
+                output, data = run_ui(cols, rows, KEYS, settings='{"settings": {"design": "ascii", "test_seconds": 30}}')
+                self.assertNotIn("Traceback", output)
+                self.assertNotIn("█", output)  # no block graphics in the ASCII design
+
     def test_other_layouts(self):
         for lid in ("us-pc", "de-pc"):
             with self.subTest(layout=lid):

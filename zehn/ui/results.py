@@ -41,7 +41,7 @@ class ResultsScreen(Screen):
         cv.center(y, self.run.title, t.bold)
         y += 2
 
-        big = widgets.big(f"{s['wpm']:.0f}")
+        big = widgets.big(f"{s['wpm']:.0f}", t.ascii)
         bx = x + 6
         for i, line in enumerate(big):
             cv.put(y + i, bx, line, t.accent_b)
@@ -67,7 +67,8 @@ class ResultsScreen(Screen):
                                [("   ", 0), (verdict, t.ok_b if g.passed else t.warn)])
             y += 1
             (a1, w1), (a2, w2), _ = g.goals
-            cv.center(y, f"★ {a1:.0f} % · {w1} wpm     ★★ {a2:.0f} % · {w2} wpm", t.faint)
+            s1 = t.g.star_on
+            cv.center(y, f"{s1} {a1:.0f} % · {w1} wpm     {s1 * 2} {a2:.0f} % · {w2} wpm", t.faint)
             y += 1
             cv.center(y, g.message, t.text)
         else:
@@ -81,7 +82,7 @@ class ResultsScreen(Screen):
             cv.center(y, line, t.ok_b if self.info.get("new_best") else t.dim)
             if self.run.mode == "test":
                 tests = self.store.history("test", complete_only=True, this_layout=True)
-                spark = widgets.sparkline([h["wpm"] for h in tests[-30:]])
+                spark = widgets.sparkline([h["wpm"] for h in tests[-30:]], t.ascii)
                 if len(tests) > 1:
                     cv.center(y + 1, f"trend  {spark}", t.accent)
             y += 1

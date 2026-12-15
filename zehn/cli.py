@@ -35,6 +35,8 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--layout", choices=sorted(layout.LAYOUTS), metavar="LAYOUT",
                    help="switch the keyboard layout and remember it: " + ", ".join(
                        f"{lid} ({lay.name})" for lid, lay in layout.LAYOUTS.items()))
+    p.add_argument("--design", choices=("classic", "ascii"),
+                   help="switch the look and remember it: classic (finger colours) or ascii (plain ASCII art)")
     p.add_argument("--version", action="version", version=f"zehn {__version__}")
     sub = p.add_subparsers(dest="cmd", metavar="command")
     sub.add_parser("go", help="open the next course lesson")
@@ -56,6 +58,8 @@ def main(argv: Optional[List[str]] = None) -> int:
     store = Store(args.data or default_path())
     if args.layout:
         store.set_setting("layout", args.layout)
+    if args.design:
+        store.set_setting("design", args.design)
     course.use(store.layout_id)
 
     if args.cmd == "stats":

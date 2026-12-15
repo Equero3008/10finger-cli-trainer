@@ -37,7 +37,7 @@ class TextsScreen(Screen):
                 cv.put(y, x + 2, "Recent files", t.dim)
                 y += 1
             selected = i == self.sel
-            cv.put(y, x, "▸" if selected else " ", t.accent_b)
+            cv.put(y, x, t.g.marker if selected else " ", t.accent_b)
             cv.put(y, x + 2, f" {label[:22]:<22}", t.sel if selected else t.text)
             cv.put(y, x + 27, desc[: width - 27], t.text if selected else t.dim)
             y += 1
@@ -80,7 +80,7 @@ class PathScreen(Screen):
         cv.put(y + 1, x, "Type or paste a path, or drag a file from Finder into this window.", t.dim)
         shown = self.value[-(width - 4):]
         cv.fill(y + 3, x, width, t.bar)
-        cv.put(y + 3, x + 1, "› " + shown, t.bar)
+        cv.put(y + 3, x + 1, f"{t.g.prompt} " + shown, t.bar)
         cv.put(y + 3, x + 3 + len(shown), " ", t.cursor)
         if self.error:
             cv.put(y + 5, x, self.error[:width], t.bad)

@@ -50,7 +50,7 @@ def pages():
                   "floating instead of pressing on the palm rest."),
             ("p", f"Left fingers rest on {left}, right fingers on {right}. The bumps on F and J let you "
                   "find this position without looking. Thumbs hover over the space bar."),
-            ("p", "Every key belongs to exactly one finger — the colours below. A finger reaches from its "
+            ("p", "Every key belongs to exactly one finger — {zones}. A finger reaches from its "
                   "home key and returns right after the stroke."),
             ("kbd", ""),
         ]),
@@ -112,13 +112,16 @@ class GuideScreen(Screen):
         all_pages = pages()
         title, blocks = all_pages[self.page]
         cv.put(0, x, "Technique guide", t.dim)
-        dots = " ".join("●" if i == self.page else "○" for i in range(len(all_pages)))
+        dots = " ".join(t.g.page_on if i == self.page else t.g.page_off for i in range(len(all_pages)))
         cv.put(0, x + width - len(dots), dots, t.accent)
         cv.put(2, x, title, t.accent_b)
         y = 4
         for kind, content in blocks:
             if y >= cv.h - 2:
                 break
+            if isinstance(content, str):
+                content = content.replace("★", t.g.star_on).replace(
+                    "{zones}", "the numbers below" if t.ascii else "the colours below")
             if kind == "p":
                 for line in wrap(content, width):
                     cv.put(y, x, line, t.text)
@@ -126,7 +129,7 @@ class GuideScreen(Screen):
                 y += 1
             elif kind == "li":
                 lines = wrap(content, width - 3)
-                cv.put(y, x, "•", t.accent_b)
+                cv.put(y, x, t.g.bullet, t.accent_b)
                 for line in lines:
                     cv.put(y, x + 3, line, t.text)
                     y += 1
@@ -139,11 +142,15 @@ class GuideScreen(Screen):
                     y += 1
                 y += 1
             elif kind == "kbd":
-                size = kb.fit(cv.w - 2, cv.h - y - 4)
+                size = kb.fit(cv.w - 2, cv.h - y - 4, ascii=t.ascii)
                 if size:
                     unit, tall = size
-                    kw, kh = kb.dims(unit, tall)
-                    kb.draw(cv, y, (cv.w - kw) // 2, unit, tall, targets=set(layout.HOME.values()))
+                    kw, kh = kb.dims(unit, tall, t.ascii)
+                    if t.ascii:  # no colours: show each key's finger number instead
+                        kb.draw(cv, y, (cv.w - kw) // 2, unit, tall, labels=kb.finger_numbers(),
+                                targets=set(layout.HOME.values()))
+                    else:
+                        kb.draw(cv, y, (cv.w - kw) // 2, unit, tall, targets=set(layout.HOME.values()))
                     y += kh + 1
                     cv.center_segments(y, kb.legend(t))
                     y += 2

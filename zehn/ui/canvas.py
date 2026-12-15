@@ -54,11 +54,12 @@ class Canvas:
             self.put(y, x, ch * w, attr)
 
     def box(self, y: int, x: int, h: int, w: int, attr: int = 0, title: str = "") -> None:
-        self.put(y, x, "╭" + "─" * (w - 2) + "╮", attr)
+        tl, tr, bl, br, hz, vt = self.t.g.box
+        self.put(y, x, tl + hz * (w - 2) + tr, attr)
         for i in range(1, h - 1):
-            self.put(y + i, x, "│", attr)
-            self.put(y + i, x + w - 1, "│", attr)
-        self.put(y + h - 1, x, "╰" + "─" * (w - 2) + "╯", attr)
+            self.put(y + i, x, vt, attr)
+            self.put(y + i, x + w - 1, vt, attr)
+        self.put(y + h - 1, x, bl + hz * (w - 2) + br, attr)
         if title:
             self.put(y, x + 2, f" {title} ", attr)
 

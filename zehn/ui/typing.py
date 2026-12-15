@@ -38,7 +38,7 @@ def hint_segments(theme, ch: Optional[str]) -> list:
     if st is None:
         return []
     if ch == " ":
-        return [(" ␣ ", theme.key(layout.TH, "target")), ("  space bar · either thumb", theme.dim)]
+        return [(f" {theme.g.space} ", theme.key(layout.TH, "target")), ("  space bar · either thumb", theme.dim)]
     segs = [(f" {ch} ", theme.key(st.finger, "target")), ("  ", 0),
             (layout.FINGER_NAME[st.finger], theme.finger_fg(st.finger))]
     r = layout.reach(st)
@@ -140,8 +140,8 @@ class TypingScreen(Screen):
         body_h = cv.h - 3                      # minus header, progress, footer
         spaced = body_h >= 17
         text_h = 7 if spaced else 3
-        size = kb.fit(cv.w, body_h - text_h - 5)
-        kb_h = kb.dims(*size)[1] if size else 0
+        size = kb.fit(cv.w, body_h - text_h - 5, ascii=t.ascii)
+        kb_h = kb.dims(*size, t.ascii)[1] if size else 0
         block = text_h + 3 + (kb_h + 1 if size else 0)
         y0 = 2 + max(0, (body_h - block) // 2)
 
@@ -162,7 +162,7 @@ class TypingScreen(Screen):
             cv.center_segments(hy, hint_segments(t, exp))
         if size and visible:
             unit, tall = size
-            kw, _ = kb.dims(unit, tall)
+            kw, _ = kb.dims(unit, tall, t.ascii)
             targets, labels = kb.target_for(exp)
             wrong_id = None
             if s.last_wrong and now - s.last_wrong[1] < 0.45:
@@ -212,7 +212,7 @@ class TypingScreen(Screen):
         title = self.run.title
         room = rx - x - 3
         if len(title) > room:
-            title = title[: max(0, room - 1)] + "…"
+            title = title[: max(0, room - len(t.g.ellipsis))] + t.g.ellipsis
         cv.put(0, x + 1, title, t.bar)
         cv.put(0, rx, right, t.bar_b)
         frac = min(1.0, secs / s.time_limit) if s.time_limit else s.pos / len(s.text)

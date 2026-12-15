@@ -67,7 +67,7 @@ class LessonsScreen(Screen):
         list_w = 66 if wide else min(cv.w - 2, 72)
         x = 1 if wide else (cv.w - list_w) // 2
         cv.put(0, x, "Lessons", t.bold)
-        right = f"{course.passed_count(st)}/{len(course.LESSONS)} passed · ★ {course.stars_total(st)}/{3 * len(course.LESSONS)}"
+        right = f"{course.passed_count(st)}/{len(course.LESSONS)} passed · {t.g.star_on} {course.stars_total(st)}/{3 * len(course.LESSONS)}"
         cv.put(0, x + list_w - len(right), right, t.dim)
 
         top, bottom = 2, cv.h - (2 if wide else 4)
@@ -88,7 +88,7 @@ class LessonsScreen(Screen):
             rec = st.lesson_record(lesson.key)
             stars = int(rec.get("stars", 0))
             selected = idx == self.sel
-            icon, icon_attr = ("✓", t.ok) if stars else (("▸", t.accent_b) if lesson is cur else (" ", t.text))
+            icon, icon_attr = (t.g.done, t.ok) if stars else ((t.g.marker, t.accent_b) if lesson is cur else (" ", t.text))
             line = f" {lesson.index:>2}  {lesson.title:<36}"
             if selected:
                 cv.fill(y, x, list_w, t.sel)
@@ -99,7 +99,7 @@ class LessonsScreen(Screen):
                 cv.put(y, x + 2, line, t.text if stars or lesson is cur else t.dim)
             sx = x + 44
             if selected:
-                cv.put(y, sx, "★" * stars + "☆" * (3 - stars), t.sel)
+                cv.put(y, sx, widgets.stars_text(t, stars), t.sel)
             else:
                 cv.segments(y, sx, widgets.star_segments(t, stars))
             if rec:
@@ -114,7 +114,7 @@ class LessonsScreen(Screen):
             note = wrap(lesson.note, list_w)
             cv.put(cv.h - 3, x, note[0], t.dim)
             if len(note) > 1:
-                cv.put(cv.h - 2, x, note[1] + (" …" if len(note) > 2 else ""), t.dim)
+                cv.put(cv.h - 2, x, note[1] + (" " + t.g.ellipsis if len(note) > 2 else ""), t.dim)
             cv.put(cv.h - 1, x, "↑↓ move · Enter open · Esc back", t.faint)
 
     def _detail(self, cv, x: int, y: int, w: int, lesson: course.Lesson) -> None:
@@ -132,7 +132,8 @@ class LessonsScreen(Screen):
             y += 1
         y += 1
         g = course.goals(lesson, st.settings["difficulty"])
-        cv.put(y, x, f"Goal  ★ {g[0][0]:.0f} % · {g[0][1]} wpm   ★★ {g[1][0]:.0f} % · {g[1][1]} wpm", t.dim)
+        s1, s2 = t.g.star_on, t.g.star_on * 2
+        cv.put(y, x, f"Goal  {s1} {g[0][0]:.0f} % · {g[0][1]} wpm   {s2} {g[1][0]:.0f} % · {g[1][1]} wpm", t.dim)
         rec = st.lesson_record(lesson.key)
         if rec:
             cv.segments(y + 1, x, [("Best  ", t.dim)] + widgets.star_segments(t, rec["stars"]) +
@@ -181,7 +182,7 @@ class IntroScreen(Screen):
         lines[-1] = (lines[-1][0], 1)
         g = course.goals(lesson, st.settings["difficulty"])
         goal = [("Goal  ", t.dim), (f"≥ {g[0][0]:.0f} % accuracy", t.text), ("  ·  ", t.dim),
-                (f"≥ {g[0][1]} wpm", t.text), (f"     ★★ {g[1][0]:.0f} % · {g[1][1]} wpm", t.faint)]
+                (f"≥ {g[0][1]} wpm", t.text), (f"     {t.g.star_on * 2} {g[1][0]:.0f} % · {g[1][1]} wpm", t.faint)]
         lines.append((goal, 0))
         rec = st.lesson_record(lesson.key)
         if rec:
@@ -190,15 +191,15 @@ class IntroScreen(Screen):
         text_h = sum(1 + gap for _, gap in lines)
 
         show_kb = lesson.kind in ("new", "review")
-        size = kb.fit(cv.w - 2, cv.h - text_h - 6) if show_kb else None
-        kb_h = kb.dims(*size)[1] + 1 if size else 0
+        size = kb.fit(cv.w - 2, cv.h - text_h - 6, ascii=t.ascii) if show_kb else None
+        kb_h = kb.dims(*size, t.ascii)[1] + 1 if size else 0
         y = 2 + max(0, (cv.h - 4 - text_h - kb_h) // 3)
         for segs, gap in lines:
             cv.segments(y, x, segs)
             y += 1 + gap
         if size:
             unit, tall = size
-            kw, kh = kb.dims(unit, tall)
+            kw, kh = kb.dims(unit, tall, t.ascii)
             targets = set()
             for ch in lesson.new:
                 targets |= kb.target_for(ch)[0]

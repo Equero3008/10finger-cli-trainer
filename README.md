@@ -39,6 +39,21 @@ screen so you never need to look down.
 In the terminal every key is coloured by the finger that owns it, the next key
 lights up, keys you haven't learned yet are greyed out, and a wrong key flashes red.
 
+Prefer it plain? The **ASCII design** (Settings → Design, or `zehn --design ascii`) draws
+everything as ASCII art with a single accent colour:
+
+```
+ _____ _____ _____ _____ _____ _____ _____ _____ _____ _____ _____ _____ _____ ___________
+|  ^  |  1  |  2  |  3  |  4  |  5  |  6  |  7  |  8  |  9  |  0  |  ß  |  ´  | backspace |
+|_____|_____|_____|_____|_____|_____|_____|_____|_____|_____|_____|_____|_____|___________|
+|  tab   |  q  |  w  |  e  |  r  |  t  |  z  |  u  |  i  |  o  |  p  |  ü  |  +  | enter  |
+|________|_____|_____|_____|_____|_____|_____|_____|_____|_____|_____|_____|_____|__      |
+|   caps   |  a  |  s  |  d  |  f  |  g  |  h  |  j  |  k  |  l  |  ö  |  ä  |  #  |      |
+|__________|_____|_____|_____|_____|_____|_____|_____|_____|_____|_____|_____|_____|______|
+| shift |  <  |  y  |  x  |  c  |  v  |  b  |  n  |  m  |  ,  |  .  |  -  |     shift     |
+|_______|_____|_____|_____|_____|_____|_____|_____|_____|_____|_____|_____|_______________|
+```
+
 ## Features
 
 - **Course per layout** in 7–8 stages: home row → top row → bottom row →
@@ -103,11 +118,12 @@ zehn file notes.md   type a text file, part by part
 zehn stats           print a progress summary
 zehn lessons         print the course with your stars
 zehn --layout ID     switch layout: de-mac, de-pc, us-mac, us-pc
+zehn --design ascii  switch to the ASCII design (classic for colours)
 ```
 
 While typing: **Esc** pauses (resume, restart with a new text, toggle the keyboard, quit).
 
-Settings (in the menu): keyboard layout, practice language (Deutsch / English / mixed), block or free
+Settings (in the menu): keyboard layout, design (colour or ASCII), practice language (Deutsch / English / mixed), block or free
 mode, lesson length, goals (relaxed / normal / ambitious), keyboard display
 (always / only when you hesitate / hidden), finger hints, daily goal, speed-test length, sound.
 

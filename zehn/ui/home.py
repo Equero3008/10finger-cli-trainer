@@ -30,9 +30,9 @@ class HomeScreen(Screen):
         st = self.store
         if key == "continue":
             cur = course.current(st)
-            return f"Lesson {cur.index} · {cur.title}" if cur else "course complete ✓"
+            return f"Lesson {cur.index} · {cur.title}" if cur else "course complete"
         if key == "lessons":
-            return f"{course.passed_count(st)}/{len(course.LESSONS)} passed · ★ {course.stars_total(st)}"
+            return f"{course.passed_count(st)}/{len(course.LESSONS)} passed · {self.theme.g.star_on} {course.stars_total(st)}"
         if key == "smart":
             last = course.covered(st)
             if last is None:
@@ -61,22 +61,24 @@ class HomeScreen(Screen):
         t, st = self.theme, self.store
         width = min(cv.w - 4, 80)
         x = (cv.w - width) // 2
-        size = kb.fit(width, 5, allow_tall=False)
-        show_kb = bool(size) and cv.h >= 6 + len(ITEMS) + 8 + 1
-        compact = cv.h < 6 + len(ITEMS) + 2
-        content_h = (3 if compact else 6) + len(ITEMS) + (8 if show_kb else 0)
+        logo = widgets.logo(t.ascii)
+        size = kb.fit(width, 5, allow_tall=False, ascii=t.ascii)
+        show_kb = bool(size) and cv.h >= len(logo) + 3 + len(ITEMS) + 8 + 1
+        compact = cv.h < len(logo) + 3 + len(ITEMS) + 2
+        content_h = (3 if compact else len(logo) + 3) + len(ITEMS) + (8 if show_kb else 0)
         y = max(0, (cv.h - 1 - content_h) // 2)
 
         if compact:
             cv.segments(y, x, [("zehn", t.accent_b), (f"  10-finger touch typing · {layout.NAME}", t.dim)])
             y += 1
         else:
-            for i, line in enumerate(widgets.LOGO):
+            for i, line in enumerate(logo):
                 cv.put(y + i, x, line, t.accent_b)
-            lx = x + len(widgets.LOGO[0]) + 3
-            cv.put(y, lx, "10-finger touch typing", t.bold)
-            cv.put(y + 1, lx, layout.NAME, t.dim)
-            y += 4
+            lx = x + len(logo[0]) + 3
+            ty = y + len(logo) - 3
+            cv.put(ty, lx, "10-finger touch typing", t.bold)
+            cv.put(ty + 1, lx, layout.NAME, t.dim)
+            y += len(logo) + 1
         mins, goal = st.minutes_today(), st.settings["daily_goal"]
         xx = cv.put(y, x, "Today  ", t.dim)
         widgets.progress(cv, y, xx, 18, min(1.0, mins / goal), t.ok if mins >= goal else t.accent, t.faint)
@@ -90,7 +92,7 @@ class HomeScreen(Screen):
             selected = i == self.sel
             cv.put(y, x, str(i + 1), t.faint)
             if selected:
-                cv.put(y, x + 2, "▸", t.accent_b)
+                cv.put(y, x + 2, t.g.marker, t.accent_b)
                 cv.put(y, x + 4, f" {label:<17}", t.sel)
             else:
                 cv.put(y, x + 4, f" {label:<17}", t.text)
@@ -101,7 +103,7 @@ class HomeScreen(Screen):
         # the keyboard as far as the course got
         if show_kb:
             unit, tall = size
-            kw, kh = kb.dims(unit, tall)
+            kw, kh = kb.dims(unit, tall, t.ascii)
             cur = course.current(st)
             enabled = kb.enabled_keys(cur.chars) if cur else None
             targets = set()
@@ -111,7 +113,9 @@ class HomeScreen(Screen):
             ky = y + 1
             kx = (cv.w - kw) // 2
             kb.draw(cv, ky, kx, unit, tall, enabled=enabled, targets=targets)
-            cv.center(ky + kh, "learned keys in colour · next lesson's keys highlighted", t.faint)
+            caption = ("keys you haven't learned are dimmed · next lesson's keys highlighted" if t.ascii
+                       else "learned keys in colour · next lesson's keys highlighted")
+            cv.center(ky + kh, caption, t.faint)
 
         if not st.history():
             foot = "New here? Read the Technique guide (8) first — it takes two minutes."

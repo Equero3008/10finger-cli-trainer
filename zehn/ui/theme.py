@@ -1,4 +1,6 @@
-"""Colours. Designed for 256-colour terminals, degrades to 8 colours."""
+"""The two designs: "classic" (finger colours, block graphics) and "ascii"
+(plain ASCII art, one accent colour). Designed for 256-colour terminals,
+degrades to 8 colours."""
 from __future__ import annotations
 
 import curses
@@ -44,8 +46,37 @@ def _to8(n: int) -> int:
     return min(range(8), key=lambda i: (r - _BASIC8[i][0]) ** 2 + (g - _BASIC8[i][1]) ** 2 + (b - _BASIC8[i][2]) ** 2)
 
 
+class Glyphs:
+    """Characters that differ between the designs."""
+
+    def __init__(self, ascii: bool):
+        self.ascii = ascii
+        if ascii:
+            self.bar_on, self.bar_off = "=", "-"
+            self.box = ("+", "+", "+", "+", "-", "|")  # corners tl tr bl br, horizontal, vertical
+            self.star_on, self.star_off = "*", "."
+            self.marker, self.done, self.bullet = ">", "+", "*"
+            self.left, self.right = "<", ">"
+            self.page_on, self.page_off = "#", "."
+            self.space, self.prompt, self.ellipsis = "_", ">", "..."
+        else:
+            self.bar_on, self.bar_off = "━", "─"
+            self.box = ("╭", "╮", "╰", "╯", "─", "│")
+            self.star_on, self.star_off = "★", "☆"
+            self.marker, self.done, self.bullet = "▸", "✓", "•"
+            self.left, self.right = "◂", "▸"
+            self.page_on, self.page_off = "●", "○"
+            self.space, self.prompt, self.ellipsis = "␣", "›", "…"
+
+
+DESIGNS = ("classic", "ascii")
+
+
 class Theme:
-    def __init__(self) -> None:
+    def __init__(self, design: str = "classic") -> None:
+        self.design = design if design in DESIGNS else "classic"
+        self.ascii = self.design == "ascii"
+        self.g = Glyphs(self.ascii)
         self.color = False
         self.rich = False
         self._default_ok = False
@@ -116,6 +147,18 @@ class Theme:
         self.key_wrong = A(231, 160, "b")
         self.star = A(ACCENT, -1, "b")
         self.star_off = A(239)
+        if self.ascii:  # one accent colour, red only for mistakes, the rest is plain text
+            self.ok = self.ok_b = self.bold
+            self.warn = self.accent
+            self.bar, self.bar_b, self.bar_dim = self.text, self.bold, self.dim
+            self.sel = A(ACCENT, -1, "rb")
+            self.cursor = A(ACCENT, -1, "rb")
+            self.cursor_bad = A(203, -1, "rb")
+            self.typed_fixed = A(203, -1, "u")
+            self.wrong = A(203, -1, "r")
+            self.key_off = A(240)
+            self.key_wrong = A(203, -1, "rb")
+            self.star, self.star_off = self.accent_b, self.faint
         if not self.color:
             self.sel = curses.A_REVERSE | curses.A_BOLD
             self.cursor = curses.A_REVERSE | curses.A_BOLD
@@ -126,6 +169,9 @@ class Theme:
     def key(self, finger: str, state: str = "normal", alt: bool = False) -> int:
         """Key cap style. state: normal | target | off. alt: secondary legend."""
         ck = (finger, state, alt)
+        if ck not in self._cache and self.ascii:
+            self._cache[ck] = {"target": self.attr(ACCENT, -1, "rb"),
+                               "off": self.attr(240)}.get(state, self.dim if alt else self.text)
         if ck not in self._cache:
             muted, bright, _ = FINGER_COLORS.get(finger, FINGER_COLORS[layout.NO])
             if state == "target":
@@ -140,7 +186,12 @@ class Theme:
         return self._cache[ck]
 
     def finger_fg(self, finger: str) -> int:
+        if self.ascii:
+            return self.bold
         return self.attr(FINGER_COLORS.get(finger, FINGER_COLORS[layout.NO])[2], -1, "b")
 
     def heat(self, level: int) -> int:
-        return self.attr(16, HEAT[max(0, min(4, level))])
+        level = max(0, min(4, level))
+        if self.ascii:  # no colours: weight and reverse video instead
+            return (self.text, self.text, self.bold, self.attr(-1, -1, "r"), self.attr(-1, -1, "rb"))[level]
+        return self.attr(16, HEAT[level])

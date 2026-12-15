@@ -206,13 +206,13 @@ class Layout:
 
 
 LAYOUTS: Dict[str, Layout] = {
-    "de-mac": Layout("de-mac", "Apple German ISO", "Deutsch · Mac", "qwertz", "mac", True,
+    "de-mac": Layout("de-mac", "Apple German ISO", "DE Mac", "qwertz", "mac", True,
                      DE_MAC_ROWS, MAC_BOTTOM, "ö", "^´`~", "⌥"),
-    "de-pc": Layout("de-pc", "German QWERTZ (PC)", "Deutsch · PC", "qwertz", "pc", True,
+    "de-pc": Layout("de-pc", "German QWERTZ (PC)", "DE PC", "qwertz", "pc", True,
                     DE_PC_ROWS, _pc_bottom(("altgr", "AltGr", TH)), "ö", "^´`", "AltGr"),
-    "us-mac": Layout("us-mac", "US QWERTY (Mac)", "US · Mac", "qwerty", "mac", False,
+    "us-mac": Layout("us-mac", "US QWERTY (Mac)", "US Mac", "qwerty", "mac", False,
                      US_ROWS, MAC_BOTTOM, ";", ""),
-    "us-pc": Layout("us-pc", "US QWERTY (PC)", "US · PC", "qwerty", "pc", False,
+    "us-pc": Layout("us-pc", "US QWERTY (PC)", "US PC", "qwerty", "pc", False,
                     US_ROWS, _pc_bottom(("alt_r", "alt", NO)), ";", ""),
 }
 DEFAULT = "de-mac"

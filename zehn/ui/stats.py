@@ -56,12 +56,12 @@ class StatsScreen(Screen):
         y += 1
         cv.segments(y, x, [("Course     ", t.dim),
                            (f"{course.passed_count(st)}/{len(course.LESSONS)} lessons passed · "
-                            f"★ {course.stars_total(st)}/{3 * len(course.LESSONS)}", t.text)])
+                            f"{t.g.star_on} {course.stars_total(st)}/{3 * len(course.LESSONS)}", t.text)])
         y += 2
 
         days = st.daily_minutes(14)
         cv.put(y, x, "Last 14 days (minutes)", t.dim)
-        bars = widgets.vbars([m for _, m in days], 3)
+        bars = widgets.vbars([m for _, m in days], 3, t.ascii)
         for r, row in enumerate(bars):
             cv.put(y + 1 + r, x + 2, " ".join(row), t.accent)
         cv.put(y + 4, x + 2, " ".join("MTWTFSS"[d.weekday()] for d, _ in days), t.faint)
@@ -74,19 +74,19 @@ class StatsScreen(Screen):
             wpms = [h["wpm"] for h in practice]
             accs = [h["acc"] for h in practice]
             cv.put(y, x, f"Speed — last {len(practice)} sessions (wpm)", t.dim)
-            cv.put(y + 1, x + 2, widgets.sparkline(wpms), t.accent)
+            cv.put(y + 1, x + 2, widgets.sparkline(wpms, t.ascii), t.accent)
             cv.put(y + 1, x + 4 + len(wpms), f"now {wpms[-1]:.0f} · avg {sum(wpms) / len(wpms):.0f} · best {max(wpms):.0f}", t.text)
             y += 3
             if y + 1 < cv.h - 1:
                 cv.put(y, x, "Accuracy (%)", t.dim)
-                cv.put(y + 1, x + 2, widgets.sparkline(accs), t.ok)
+                cv.put(y + 1, x + 2, widgets.sparkline(accs, t.ascii), t.ok)
                 cv.put(y + 1, x + 4 + len(accs), f"avg {sum(accs) / len(accs):.1f} · last 10 {sum(accs[-10:]) / len(accs[-10:]):.1f}", t.text)
                 y += 3
         tests = st.history("test", complete_only=True, this_layout=True)
         if tests and y + 1 < cv.h - 1:
             vals = [h["wpm"] for h in tests[-48:]]
             cv.put(y, x, f"Speed tests ({len(tests)})", t.dim)
-            cv.put(y + 1, x + 2, widgets.sparkline(vals), t.accent)
+            cv.put(y + 1, x + 2, widgets.sparkline(vals, t.ascii), t.accent)
             cv.put(y + 1, x + 4 + len(vals), f"last {vals[-1]:.0f} · first {tests[0]['wpm']:.0f} · best {max(h['wpm'] for h in tests):.0f} wpm", t.text)
 
     def _keys(self, cv, x: int, width: int, metric: str) -> None:
@@ -99,14 +99,17 @@ class StatsScreen(Screen):
             return
         what = "mistake rate" if metric == "errors" else "time to press (compared to your median)"
         cv.put(y, x, f"Per key: {what}", t.dim)
-        size = kb.fit(cv.w - 2, cv.h - 13)
+        size = kb.fit(cv.w - 2, cv.h - 13, ascii=t.ascii)
         if size:
             unit, tall = size
-            kw, kh = kb.dims(unit, tall)
+            kw, kh = kb.dims(unit, tall, t.ascii)
             kb.draw(cv, y + 2, (cv.w - kw) // 2, unit, tall, heat=heat)
             y += 3 + kh
-        legend = [("good ", t.dim)] + [("  ", t.heat(i)) for i in range(5)] + [(" needs work", t.dim),
-                                                                               ("     ", 0), ("  ", t.key_off), (" not enough data", t.dim)]
+        if t.ascii:
+            legend = [("good  ", t.dim), ("  .  :  *  #", t.bold), ("  needs work", t.dim)]
+        else:
+            legend = [("good ", t.dim)] + [("  ", t.heat(i)) for i in range(5)] + [
+                (" needs work", t.dim), ("     ", 0), ("  ", t.key_off), (" not enough data", t.dim)]
         cv.center_segments(y, legend)
         y += 2
 

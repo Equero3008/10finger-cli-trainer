@@ -3,12 +3,17 @@ from __future__ import annotations
 
 from .. import course, layout
 from .app import Screen
+from .theme import Theme
 
 OPTIONS = [
     ("layout", "Keyboard layout",
      [(lid, lay.short) for lid, lay in layout.LAYOUTS.items()],
      {lid: f"{lay.name}. Switches the course, the on-screen keyboard and the finger hints."
       for lid, lay in layout.LAYOUTS.items()}),
+    ("design", "Design",
+     [("classic", "Colour"), ("ascii", "ASCII")],
+     {"classic": "Finger-coloured key caps and block graphics.",
+      "ascii": "Plain ASCII art: boxed keys, one accent colour, red only for mistakes."}),
     ("language", "Practice language",
      [("de", "Deutsch"), ("en", "English"), ("mix", "Mixed")],
      {"de": "German words and sentences in lessons.",
@@ -62,6 +67,8 @@ class SettingsScreen(Screen):
         self.store.set_setting(key, values[(i + d) % len(values)])
         if key == "layout":
             course.use(self.store.settings["layout"])
+        if key == "design":
+            self.app.theme = Theme(self.store.settings["design"])
 
     def draw(self, cv) -> None:
         t = self.theme
@@ -73,9 +80,9 @@ class SettingsScreen(Screen):
             cur = self.store.settings.get(key)
             shown = next((n for v, n in choices if v == cur), str(cur))
             selected = i == self.sel
-            cv.put(y, x, "▸" if selected else " ", t.accent_b)
+            cv.put(y, x, t.g.marker if selected else " ", t.accent_b)
             cv.put(y, x + 2, f"{label:<20}", t.bold if selected else t.text)
-            value = f"◂ {shown} ▸" if selected else f"  {shown}  "
+            value = f"{t.g.left} {shown} {t.g.right}" if selected else f"  {shown}  "
             cv.put(y, x + 23, f"{value:<14}", t.sel if selected else t.accent)
             y += 1
         y += 1
