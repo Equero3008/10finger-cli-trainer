@@ -1,0 +1,38 @@
+Der erste Hauptsatz der Thermodynamik beschreibt die Erhaltung der Energie in einem System.
+Im statischen Gleichgewicht verschwinden die Summe aller Kräfte und die Summe aller Momente.
+Ein Balken wird durch eine Streckenlast belastet, die zur Mitte hin zunimmt.
+Die Spannung an einem ohmschen Widerstand ist proportional zum Strom, der durch ihn fließt.
+Nach der Knotenregel ist die Summe aller Ströme in einem Knoten gleich null.
+Ein Kondensator speichert elektrische Energie im Feld zwischen seinen Platten.
+Die Ableitung einer Funktion beschreibt ihre lokale Änderungsrate.
+Eine quadratische Matrix ist genau dann invertierbar, wenn ihre Determinante ungleich null ist.
+Die Eigenwerte einer reellen symmetrischen Matrix sind stets reell.
+Bei einer exothermen Reaktion wird Wärme an die Umgebung abgegeben.
+Die Elektronegativität beschreibt, wie stark ein Atom die Bindungselektronen anzieht.
+Nach Brönsted geben Säuren Protonen ab, und Basen nehmen Protonen auf.
+Der Impuls eines Körpers ist das Produkt aus seiner Masse und seiner Geschwindigkeit.
+Bei einer harmonischen Schwingung ist die rückstellende Kraft proportional zur Auslenkung.
+Die Entropie eines abgeschlossenen Systems nimmt niemals ab.
+Bei linearer Laufzeit wächst der Aufwand proportional zur Größe der Eingabe.
+Eine verkettete Liste speichert in jedem Knoten einen Zeiger auf das nächste Element.
+Rekursive Funktionen brauchen immer eine Abbruchbedingung.
+Im Schwerpunkt kann man sich die gesamte Masse eines Körpers vereinigt denken.
+Die Reibungskraft wirkt der Relativbewegung der Kontaktflächen entgegen.
+Licht wird beim Übergang in ein optisch dichteres Medium zum Lot hin gebrochen.
+Wellenlänge und Frequenz einer Welle sind über die Ausbreitungsgeschwindigkeit verknüpft.
+In einem idealen Gas sind Druck, Volumen und Temperatur über die Zustandsgleichung verbunden.
+Ein ideales Fachwerk besteht aus geraden Stäben, die nur Zug- oder Druckkräfte übertragen.
+Die Federkonstante gibt an, wie viel Kraft pro Meter Auslenkung nötig ist.
+Im Inneren einer langen Spule ist das Magnetfeld nahezu homogen.
+Der Wirkungsgrad ist das Verhältnis von Nutzleistung zu zugeführter Leistung.
+Komplexe Zahlen lassen sich als Punkte in der Gaußschen Zahlenebene darstellen.
+Die Fallbeschleunigung beträgt in Mitteleuropa etwa 9,81 Meter pro Quadratsekunde.
+Ein Mol eines Stoffes enthält etwa 6,022 mal zehn hoch dreiundzwanzig Teilchen.
+Die Biegelinie eines Balkens hängt von Belastung, Material und Querschnitt ab.
+Das bestimmte Integral einer positiven Funktion entspricht der Fläche unter ihrer Kurve.
+Ohmsches Gesetz: Die Spannung ist gleich Widerstand mal Stromstärke.
+Mit dem Schnittprinzip werden die inneren Kräfte eines Bauteils sichtbar.
+Wärme fließt von selbst immer vom wärmeren zum kälteren Körper.
+Ein Vektor hat einen Betrag und eine Richtung, ein Skalar nur einen Betrag.
+Die Kettenregel hilft beim Ableiten verschachtelter Funktionen.
+Ein Algorithmus heißt korrekt, wenn er für jede zulässige Eingabe das richtige Ergebnis liefert.

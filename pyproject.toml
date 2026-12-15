@@ -1,0 +1,20 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "zehn"
+version = "1.0.0"
+description = "10-finger touch-typing trainer for the terminal, made for the Apple German ISO keyboard"
+readme = "README.md"
+requires-python = ">=3.9"
+dependencies = []
+
+[project.scripts]
+zehn = "zehn.cli:main"
+
+[tool.setuptools]
+packages = ["zehn", "zehn.ui"]
+
+[tool.setuptools.package-data]
+zehn = ["data/*.txt"]

@@ -1,0 +1,146 @@
+"""Colours. Designed for 256-colour terminals, degrades to 8 colours."""
+from __future__ import annotations
+
+import curses
+from typing import Dict, Tuple
+
+from .. import layout
+
+ACCENT = 214
+
+# finger -> (key background, highlighted key background, text colour)
+FINGER_COLORS: Dict[str, Tuple[int, int, int]] = {
+    layout.LP: (132, 218, 175), layout.RP: (132, 218, 175),
+    layout.LR: (136, 222, 179), layout.RR: (136, 222, 179),
+    layout.LM: (65, 157, 114), layout.RM: (65, 157, 114),
+    layout.LI: (67, 117, 74),
+    layout.RI: (97, 183, 140),
+    layout.TH: (241, 251, 248),
+    layout.NO: (237, 245, 245),
+}
+HEAT = (71, 149, 221, 209, 196)  # good -> needs work
+
+_BASIC8 = [(0, 0, 0), (205, 0, 0), (0, 205, 0), (205, 205, 0),
+           (0, 0, 238), (205, 0, 205), (0, 205, 205), (229, 229, 229)]
+
+
+def _rgb(n: int) -> Tuple[int, int, int]:
+    if n < 16:
+        return _BASIC8[n % 8]
+    if n < 232:
+        n -= 16
+        lv = (0, 95, 135, 175, 215, 255)
+        return lv[n // 36], lv[(n // 6) % 6], lv[n % 6]
+    v = 8 + 10 * (n - 232)
+    return v, v, v
+
+
+def _to8(n: int) -> int:
+    if n < 0:
+        return n
+    if n < 16:
+        return n % 8
+    r, g, b = _rgb(n)
+    return min(range(8), key=lambda i: (r - _BASIC8[i][0]) ** 2 + (g - _BASIC8[i][1]) ** 2 + (b - _BASIC8[i][2]) ** 2)
+
+
+class Theme:
+    def __init__(self) -> None:
+        self.color = False
+        self.rich = False
+        self._default_ok = False
+        self._pairs: Dict[Tuple[int, int], int] = {}
+        self._cache: Dict[tuple, int] = {}
+        try:
+            if curses.has_colors():
+                curses.start_color()
+                try:
+                    curses.use_default_colors()
+                    self._default_ok = True
+                except curses.error:
+                    pass
+                self.color = True
+                self.rich = curses.COLORS >= 256
+        except curses.error:
+            pass
+        self._build()
+
+    def attr(self, fg: int = -1, bg: int = -1, flags: str = "") -> int:
+        a = 0
+        for f in flags:
+            a |= {"b": curses.A_BOLD, "u": curses.A_UNDERLINE, "r": curses.A_REVERSE, "d": curses.A_DIM}[f]
+        if not self.color:
+            return a
+        if not self.rich:
+            fg, bg = _to8(fg), _to8(bg)
+        if not self._default_ok:
+            fg = 7 if fg < 0 else fg
+            bg = 0 if bg < 0 else bg
+        key = (fg, bg)
+        pair = self._pairs.get(key)
+        if pair is None:
+            pair = len(self._pairs) + 1
+            try:
+                if pair >= curses.COLOR_PAIRS:
+                    raise curses.error
+                curses.init_pair(pair, fg, bg)
+            except (curses.error, ValueError, OverflowError):
+                pair = 0
+            self._pairs[key] = pair
+        return curses.color_pair(pair) | a
+
+    def _build(self) -> None:
+        A = self.attr
+        self.text = A()
+        self.bold = A(-1, -1, "b")
+        self.dim = A(245)
+        self.faint = A(240)
+        self.accent = A(ACCENT)
+        self.accent_b = A(ACCENT, -1, "b")
+        self.ok = A(114)
+        self.ok_b = A(114, -1, "b")
+        self.warn = A(221)
+        self.bad = A(203)
+        self.bad_b = A(203, -1, "b")
+        self.bar = A(252, 236)
+        self.bar_b = A(ACCENT, 236, "b")
+        self.bar_dim = A(245, 236)
+        self.sel = A(16, ACCENT, "b")
+        self.typed = A(243)
+        self.typed_fixed = A(209, -1, "u")
+        self.cursor = A(16, ACCENT, "b")
+        self.cursor_bad = A(231, 160, "b")
+        self.todo = A()
+        self.wrong = A(231, 124)
+        self.key_off = A(242, 236)
+        self.key_wrong = A(231, 160, "b")
+        self.star = A(ACCENT, -1, "b")
+        self.star_off = A(239)
+        if not self.color:
+            self.sel = curses.A_REVERSE | curses.A_BOLD
+            self.cursor = curses.A_REVERSE | curses.A_BOLD
+            self.cursor_bad = curses.A_REVERSE | curses.A_UNDERLINE
+            self.wrong = curses.A_UNDERLINE | curses.A_BOLD
+            self.typed = curses.A_DIM
+
+    def key(self, finger: str, state: str = "normal", alt: bool = False) -> int:
+        """Key cap style. state: normal | target | off. alt: secondary legend."""
+        ck = (finger, state, alt)
+        if ck not in self._cache:
+            muted, bright, _ = FINGER_COLORS.get(finger, FINGER_COLORS[layout.NO])
+            if state == "target":
+                a = self.attr(16 if not alt else 238, bright, "b" if not alt else "")
+                if not self.rich:
+                    a |= curses.A_REVERSE | curses.A_BOLD
+            elif state == "off":
+                a = self.attr(242 if not alt else 239, 236)
+            else:
+                a = self.attr(231 if not alt else 250, muted)
+            self._cache[ck] = a
+        return self._cache[ck]
+
+    def finger_fg(self, finger: str) -> int:
+        return self.attr(FINGER_COLORS.get(finger, FINGER_COLORS[layout.NO])[2], -1, "b")
+
+    def heat(self, level: int) -> int:
+        return self.attr(16, HEAT[max(0, min(4, level))])
