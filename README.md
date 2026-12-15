@@ -9,7 +9,8 @@ the ⌥ layer (`@ € [ ] { } | \ ~`) and dead keys work the way they do on a Ma
 brew install equero3008/tap/zehn
 ```
 
-→ [equero3008.github.io/10finger-cli-trainer](https://equero3008.github.io/10finger-cli-trainer/)
+→ [equero3008.github.io/10finger-cli-trainer](https://equero3008.github.io/10finger-cli-trainer/) ·
+☕ [Buy me a coffee](https://buymeacoffee.com/equero)
 
 It's made for people who already type with their own technique and want to
 relearn it properly: short lessons, mistakes you have to fix, and a keyboard on
@@ -152,6 +153,11 @@ ZEHN_SEED=1 ./bin/zehn                    # reproducible practice texts
 | `zehn/ui/` | curses screens: home, lessons, typing, results, statistics, settings, guide, texts |
 | `zehn/data/` | word lists and practice sentences |
 | `docs/` | the landing page (GitHub Pages) |
+
+## Support
+
+If zehn helps you, you can [buy me a coffee](https://buymeacoffee.com/equero). Bug reports and
+ideas are welcome as GitHub issues.
 
 ## License
 
