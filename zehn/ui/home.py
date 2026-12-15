@@ -1,7 +1,7 @@
 """Start screen: today's progress and the main menu."""
 from __future__ import annotations
 
-from .. import analysis, course, flows
+from .. import analysis, course, flows, layout
 from ..report import fmt_duration
 from . import actions, keyboard as kb, widgets
 from .app import Screen
@@ -32,14 +32,14 @@ class HomeScreen(Screen):
             cur = course.current(st)
             return f"Lesson {cur.index} · {cur.title}" if cur else "course complete ✓"
         if key == "lessons":
-            return f"{course.passed_count(st)}/{len(course.LESSONS)} passed · ★ {st.stars_total()}"
+            return f"{course.passed_count(st)}/{len(course.LESSONS)} passed · ★ {course.stars_total(st)}"
         if key == "smart":
             chars = course.frontier(st).chars
-            weak = analysis.weak_keys(st.data["keys"], chars)
-            return "focus: " + "  ".join(analysis.char_name(c) for c in weak) if st.data["keys"] else "drills built from your weakest keys"
+            weak = analysis.weak_keys(st.keys, chars)
+            return "focus: " + "  ".join(analysis.char_name(c) for c in weak) if st.keys else "drills built from your weakest keys"
         if key == "test":
             secs = st.settings["test_seconds"]
-            tests = st.history("test", complete_only=True)
+            tests = st.history("test", complete_only=True, this_layout=True)
             last = f" · last {tests[-1]['wpm']:.0f} wpm" if tests else " · take one now as your baseline"
             return f"{secs} s common words{last}"
         if key == "texts":
@@ -50,7 +50,7 @@ class HomeScreen(Screen):
         if key == "settings":
             s = st.settings
             lang = {"de": "Deutsch", "en": "English", "mix": "mixed"}.get(s["language"], "")
-            return f"{lang} · {s['error_mode']} mode · {s['length']} lessons"
+            return f"{layout.ACTIVE.short} · {lang} · {s['error_mode']} mode · {s['length']} lessons"
         if key == "guide":
             return "posture · rules · retraining plan · Mac keys"
         return ""
@@ -66,14 +66,14 @@ class HomeScreen(Screen):
         y = max(0, (cv.h - 1 - content_h) // 2)
 
         if compact:
-            cv.segments(y, x, [("zehn", t.accent_b), ("  10-finger touch typing · Apple German ISO", t.dim)])
+            cv.segments(y, x, [("zehn", t.accent_b), (f"  10-finger touch typing · {layout.NAME}", t.dim)])
             y += 1
         else:
             for i, line in enumerate(widgets.LOGO):
                 cv.put(y + i, x, line, t.accent_b)
             lx = x + len(widgets.LOGO[0]) + 3
             cv.put(y, lx, "10-finger touch typing", t.bold)
-            cv.put(y + 1, lx, "Apple German ISO · QWERTZ", t.dim)
+            cv.put(y + 1, lx, layout.NAME, t.dim)
             y += 4
         mins, goal = st.minutes_today(), st.settings["daily_goal"]
         xx = cv.put(y, x, "Today  ", t.dim)

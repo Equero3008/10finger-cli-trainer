@@ -1,8 +1,15 @@
 # zehn — 10-finger typing trainer for the terminal
 
-`zehn` (German for *ten*) teaches touch typing with all ten fingers. It is built
+`zehn` (German for *ten*) teaches touch typing with all ten fingers. It was built
 for the **Apple German ISO keyboard (QWERTZ)**: umlauts, `ß`, the extra `< >` key,
 the ⌥ layer (`@ € [ ] { } | \ ~`) and dead keys work the way they do on a Mac.
+**German PC** (AltGr) and **US QWERTY** (Mac or PC) layouts are built in too.
+
+```bash
+brew install equero3008/tap/zehn
+```
+
+→ [equero3008.github.io/10finger-cli-trainer](https://equero3008.github.io/10finger-cli-trainer/)
 
 It's made for people who already type with their own technique and want to
 relearn it properly: short lessons, mistakes you have to fix, and a keyboard on
@@ -33,9 +40,13 @@ lights up, keys you haven't learned yet are greyed out, and a wrong key flashes 
 
 ## Features
 
-- **44-lesson course** in 8 stages: home row → top row → bottom row →
-  capitals → numbers → symbols → Mac ⌥ keys (`@ € [ ] { } | \ ~ ^`) → real texts
-  (German, English, engineering German, Python/LaTeX snippets). Each lesson adds 1–2 keys.
+- **Course per layout** in 7–8 stages: home row → top row → bottom row →
+  capitals → numbers → symbols → ⌥/AltGr keys → real texts (German, English,
+  engineering German, Python/LaTeX snippets). 44 lessons for the German layouts,
+  39 for US. Each lesson adds 1–2 keys.
+- **Keyboard layouts**: Apple German ISO (default), German QWERTZ PC (AltGr),
+  US QWERTY Mac and PC. Switch in Settings or with `zehn --layout us-pc`. Each layout
+  family keeps its own lessons and key statistics.
 - **Finger guidance**: which finger to use, where the key is from its home key
   ("up-right from F"), and which Shift/⌥ to hold (always on the other hand).
 - **Block mode** (default): a wrong key doesn't advance, so you repeat the right
@@ -90,11 +101,12 @@ zehn clip            type the text on the clipboard
 zehn file notes.md   type a text file, part by part
 zehn stats           print a progress summary
 zehn lessons         print the course with your stars
+zehn --layout ID     switch layout: de-mac, de-pc, us-mac, us-pc
 ```
 
 While typing: **Esc** pauses (resume, restart with a new text, toggle the keyboard, quit).
 
-Settings (in the menu): practice language (Deutsch / English / mixed), block or free
+Settings (in the menu): keyboard layout, practice language (Deutsch / English / mixed), block or free
 mode, lesson length, goals (relaxed / normal / ambitious), keyboard display
 (always / only when you hesitate / hidden), finger hints, daily goal, speed-test length, sound.
 
@@ -130,8 +142,8 @@ ZEHN_SEED=1 ./bin/zehn                    # reproducible practice texts
 
 | Module | Purpose |
 |---|---|
-| `zehn/layout.py` | Apple German ISO keyboard: geometry, finger map, Shift/⌥, dead keys, text normalisation |
-| `zehn/course.py` | the 44 lessons, goals and star grading |
+| `zehn/layout.py` | keyboard layouts: geometry, finger map, Shift/⌥/AltGr, dead keys, text normalisation |
+| `zehn/course.py` | the course for each layout family, goals and star grading |
 | `zehn/generator.py` | drills, words, pseudo-words, numbers and symbol templates per lesson |
 | `zehn/engine.py` | one typing session: block/free mode, timing, per-key stats |
 | `zehn/storage.py` | progress file, history, streaks |
@@ -139,3 +151,8 @@ ZEHN_SEED=1 ./bin/zehn                    # reproducible practice texts
 | `zehn/flows.py` | builds practice runs (lesson, smart, test, texts, files, clipboard) |
 | `zehn/ui/` | curses screens: home, lessons, typing, results, statistics, settings, guide, texts |
 | `zehn/data/` | word lists and practice sentences |
+| `docs/` | the landing page (GitHub Pages) |
+
+## License
+
+[MIT](LICENSE) © 2026 Equero

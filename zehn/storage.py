@@ -13,9 +13,12 @@ import time
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
+from . import layout
+
 HISTORY_MAX = 5000
 
 DEFAULT_SETTINGS: Dict[str, Any] = {
+    "layout": layout.DEFAULT,  # see layout.LAYOUTS
     "language": "de",       # de | en | mix
     "error_mode": "block",  # block | free
     "length": "normal",     # short | normal | long
@@ -99,14 +102,35 @@ class Store:
         self.data["settings"][key] = value
         self.save()
 
+    # Per-layout data --------------------------------------------------------
+    @property
+    def layout_id(self) -> str:
+        lid = self.settings.get("layout", layout.DEFAULT)
+        return lid if lid in layout.LAYOUTS else layout.DEFAULT
+
+    def _family_dict(self, name: str) -> Dict[str, Any]:
+        """Key statistics are kept per layout family: a QWERTZ 'z' is not a QWERTY 'z'."""
+        family = layout.LAYOUTS[self.layout_id].family
+        if family == "qwertz":  # the original, un-suffixed tables
+            return self.data[name]
+        return self.data.setdefault(f"{name}_{family}", {})
+
+    @property
+    def keys(self) -> Dict[str, dict]:
+        return self._family_dict("keys")
+
+    @property
+    def confusions(self) -> Dict[str, int]:
+        return self._family_dict("confusions")
+
     # Recording ------------------------------------------------------------
     def record(self, summary: dict, mode: str, ref: str = "", title: str = "",
                stars: Optional[int] = None, partial: bool = False) -> Dict[str, Any]:
         """Store a finished (or abandoned) session. Returns comparison info."""
         hist: List[dict] = self.data["history"]
-        same = [h for h in hist if h.get("mode") == mode and h.get("ref") == ref and not h.get("partial")]
+        same = [h for h in self.history(mode, complete_only=True, this_layout=True) if h.get("ref") == ref]
         prev_best = max((h["wpm"] for h in same), default=None)
-        entry = {"ts": int(time.time()), "mode": mode, "ref": ref, "title": title,
+        entry = {"ts": int(time.time()), "mode": mode, "ref": ref, "title": title, "layout": self.layout_id,
                  "secs": summary["secs"], "chars": summary["chars"], "wpm": summary["wpm"],
                  "acc": summary["acc"], "errors": summary["errors"]}
         if stars is not None:
@@ -131,7 +155,7 @@ class Store:
         return info
 
     def _update_keys(self, summary: dict) -> None:
-        keys = self.data["keys"]
+        keys = self.keys
         for ch, (hits, miss, ms, n) in summary.get("per_char", {}).items():
             k = keys.setdefault(ch, {"hits": 0, "miss": 0, "ms": 0, "n": 0})
             k["hits"] += hits
@@ -144,7 +168,7 @@ class Store:
             if n >= 3:
                 avg = ms / n
                 k["ema_ms"] = round(avg if "ema_ms" not in k else 0.7 * k["ema_ms"] + 0.3 * avg, 1)
-        conf = self.data["confusions"]
+        conf = self.confusions
         for pair, cnt in summary.get("confusions", {}).items():
             conf[pair] = conf.get(pair, 0) + cnt
 
@@ -152,11 +176,12 @@ class Store:
     def lesson_record(self, key: str) -> Dict[str, Any]:
         return self.data["lessons"].get(key, {})
 
-    def stars_total(self) -> int:
-        return sum(int(r.get("stars", 0)) for r in self.data["lessons"].values())
-
-    def history(self, mode: Optional[str] = None, complete_only: bool = False) -> List[dict]:
+    def history(self, mode: Optional[str] = None, complete_only: bool = False,
+                this_layout: bool = False) -> List[dict]:
         out = self.data["history"]
+        if this_layout:
+            lid = self.layout_id
+            out = [h for h in out if h.get("layout", layout.DEFAULT) == lid]
         if mode:
             out = [h for h in out if h.get("mode") == mode]
         if complete_only:

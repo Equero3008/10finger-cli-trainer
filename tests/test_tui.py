@@ -77,6 +77,14 @@ class TuiSmokeTest(unittest.TestCase):
                 self.assertNotIn("Traceback", output)
                 self.assertIn("zehn", output)
 
+    def test_other_layouts(self):
+        for lid in ("us-pc", "de-pc"):
+            with self.subTest(layout=lid):
+                output, data = run_ui(90, 30, ["1", " ", "asdf", "\x1b", "q", "8", "\x1b[C", "\x1b[C",
+                                               "\x1b[C", "\x1b"], extra_args=("--layout", lid))
+                self.assertNotIn("Traceback", output)
+                self.assertIn(f'"layout": "{lid}"', data)
+
     def test_lesson_records_result(self):
         sys.path.insert(0, str(ROOT))
         from zehn import course

@@ -56,7 +56,7 @@ class StatsScreen(Screen):
         y += 1
         cv.segments(y, x, [("Course     ", t.dim),
                            (f"{course.passed_count(st)}/{len(course.LESSONS)} lessons passed · "
-                            f"★ {st.stars_total()}/{3 * len(course.LESSONS)}", t.text)])
+                            f"★ {course.stars_total(st)}/{3 * len(course.LESSONS)}", t.text)])
         y += 2
 
         days = st.daily_minutes(14)
@@ -69,7 +69,7 @@ class StatsScreen(Screen):
         cv.put(y + 2, x + 32, f"max {top:.1f} min" if top < 10 else f"max {top:.0f} min", t.faint)
         y += 6
 
-        practice = [h for h in hist if h["mode"] in ("lesson", "smart", "text") and not h.get("partial")][-48:]
+        practice = [h for h in st.history(this_layout=True) if h["mode"] in ("lesson", "smart", "text") and not h.get("partial")][-48:]
         if practice and y + 2 < cv.h - 1:
             wpms = [h["wpm"] for h in practice]
             accs = [h["acc"] for h in practice]
@@ -82,7 +82,7 @@ class StatsScreen(Screen):
                 cv.put(y + 1, x + 2, widgets.sparkline(accs), t.ok)
                 cv.put(y + 1, x + 4 + len(accs), f"avg {sum(accs) / len(accs):.1f} · last 10 {sum(accs[-10:]) / len(accs[-10:]):.1f}", t.text)
                 y += 3
-        tests = st.history("test", complete_only=True)
+        tests = st.history("test", complete_only=True, this_layout=True)
         if tests and y + 1 < cv.h - 1:
             vals = [h["wpm"] for h in tests[-48:]]
             cv.put(y, x, f"Speed tests ({len(tests)})", t.dim)
@@ -91,7 +91,7 @@ class StatsScreen(Screen):
 
     def _keys(self, cv, x: int, width: int, metric: str) -> None:
         t, st = self.theme, self.store
-        keys = st.data["keys"]
+        keys = st.keys
         y = 2
         heat = analysis.heat_levels(keys, metric)
         if not heat:
@@ -118,7 +118,7 @@ class StatsScreen(Screen):
         cv.put(y, x + 16, line[: width - 16], t.text)
         y += 1
         if metric == "errors":
-            conf = analysis.top_confusions(st.data["confusions"], 5)
+            conf = analysis.top_confusions(st.confusions, 5)
             if conf:
                 cv.put(y, x, "Mix-ups", t.dim)
                 cv.put(y, x + 16, "   ".join(f"{analysis.char_name(w)} for {analysis.char_name(e)} {n}×" for e, w, n in conf)[: width - 16], t.text)

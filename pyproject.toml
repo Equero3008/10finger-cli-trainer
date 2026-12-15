@@ -4,8 +4,9 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "zehn"
-version = "1.0.0"
-description = "10-finger touch-typing trainer for the terminal, made for the Apple German ISO keyboard"
+version = "1.1.0"
+description = "10-finger touch-typing trainer for the terminal (Apple German ISO, German PC and US layouts)"
+license = {text = "MIT"}
 readme = "README.md"
 requires-python = ">=3.9"
 dependencies = []

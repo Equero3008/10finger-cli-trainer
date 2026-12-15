@@ -1,4 +1,4 @@
-"""Draw the Apple German ISO keyboard with finger colours."""
+"""Draw the active keyboard layout with finger colours."""
 from __future__ import annotations
 
 from typing import Dict, Iterable, Optional, Set, Tuple
@@ -44,7 +44,12 @@ def target_for(ch: Optional[str]) -> Tuple[Set[str], Dict[str, str]]:
     return ids, labels
 
 
+_SHORT = {"AltGr": "AGr", "ctrl": "ctl"}
+
+
 def _center(s: str, w: int) -> str:
+    if len(s) > w:
+        s = _SHORT.get(s, s[:w])
     left = max(0, (w - len(s)) // 2)
     return (" " * left + s).ljust(w)[:w]
 

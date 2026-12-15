@@ -1,9 +1,14 @@
 """Settings: each row cycles through its choices and saves immediately."""
 from __future__ import annotations
 
+from .. import course, layout
 from .app import Screen
 
 OPTIONS = [
+    ("layout", "Keyboard layout",
+     [(lid, lay.short) for lid, lay in layout.LAYOUTS.items()],
+     {lid: f"{lay.name}. Switches the course, the on-screen keyboard and the finger hints."
+      for lid, lay in layout.LAYOUTS.items()}),
     ("language", "Practice language",
      [("de", "Deutsch"), ("en", "English"), ("mix", "Mixed")],
      {"de": "German words and sentences in lessons.",
@@ -55,6 +60,8 @@ class SettingsScreen(Screen):
         cur = self.store.settings.get(key)
         i = values.index(cur) if cur in values else 0
         self.store.set_setting(key, values[(i + d) % len(values)])
+        if key == "layout":
+            course.use(self.store.settings["layout"])
 
     def draw(self, cv) -> None:
         t = self.theme

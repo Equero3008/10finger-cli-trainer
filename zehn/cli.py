@@ -9,7 +9,7 @@ import sys
 from pathlib import Path
 from typing import Callable, List, Optional
 
-from . import __version__, course, flows, report
+from . import __version__, course, flows, layout, report
 from .storage import Store, default_path
 
 
@@ -27,10 +27,14 @@ def _utf8_locale() -> None:
 def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(
         prog="zehn",
-        description="10-finger touch-typing trainer for the Apple German ISO keyboard.",
+        description="10-finger touch-typing trainer for the terminal "
+                    "(Apple German ISO, German PC and US keyboard layouts).",
         epilog="Without a command zehn opens its menu.")
     p.add_argument("--data", type=Path, metavar="FILE",
                    help=f"progress file (default: {default_path()})")
+    p.add_argument("--layout", choices=sorted(layout.LAYOUTS), metavar="LAYOUT",
+                   help="switch the keyboard layout and remember it: " + ", ".join(
+                       f"{lid} ({lay.name})" for lid, lay in layout.LAYOUTS.items()))
     p.add_argument("--version", action="version", version=f"zehn {__version__}")
     sub = p.add_subparsers(dest="cmd", metavar="command")
     sub.add_parser("go", help="open the next course lesson")
@@ -50,6 +54,9 @@ def build_parser() -> argparse.ArgumentParser:
 def main(argv: Optional[List[str]] = None) -> int:
     args = build_parser().parse_args(argv)
     store = Store(args.data or default_path())
+    if args.layout:
+        store.set_setting("layout", args.layout)
+    course.use(store.layout_id)
 
     if args.cmd == "stats":
         print(report.stats_text(store))

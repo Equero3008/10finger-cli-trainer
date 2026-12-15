@@ -80,7 +80,7 @@ class ResultsScreen(Screen):
                 line = f"Personal best: {prev:.0f} wpm"
             cv.center(y, line, t.ok_b if self.info.get("new_best") else t.dim)
             if self.run.mode == "test":
-                tests = self.store.history("test", complete_only=True)
+                tests = self.store.history("test", complete_only=True, this_layout=True)
                 spark = widgets.sparkline([h["wpm"] for h in tests[-30:]])
                 if len(tests) > 1:
                     cv.center(y + 1, f"trend  {spark}", t.accent)

@@ -4,7 +4,7 @@ from __future__ import annotations
 from pathlib import Path
 from typing import List, Tuple
 
-from .. import corpus, flows, texts
+from .. import corpus, flows, layout, texts
 from . import actions
 from .app import Screen
 
@@ -15,7 +15,8 @@ class TextsScreen(Screen):
         self.sel = 0
 
     def _items(self) -> List[Tuple[str, str, str]]:
-        items = [(f"src:{sid}", title, desc) for sid, (title, _, desc) in corpus.SOURCES.items()]
+        items = [(f"src:{sid}", title, desc) for sid, (title, _, desc) in corpus.SOURCES.items()
+                 if sum(set(line) <= layout.TYPEABLE for line in corpus.lines(sid)) >= 5]
         items.append(("clip", "Clipboard", "type what you just copied (⌘C), part by part"))
         items.append(("file", "Open file…", ".txt or .md — continues where you stopped"))
         for path, frac in flows.recent_files(self.store):

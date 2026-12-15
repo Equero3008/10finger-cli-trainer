@@ -28,15 +28,15 @@ def stats_text(store) -> str:
     cur = course.current(store)
     nxt = f"next: {cur.index}. {cur.title}" if cur else "complete"
     lines.append(f"Course      {course.passed_count(store)}/{len(course.LESSONS)} lessons passed · "
-                 f"★ {store.stars_total()}/{3 * len(course.LESSONS)} · {nxt}")
-    tests = store.history("test", complete_only=True)
+                 f"★ {course.stars_total(store)}/{3 * len(course.LESSONS)} · {nxt}")
+    tests = store.history("test", complete_only=True, this_layout=True)
     if tests:
         lines.append(f"Speed test  last {tests[-1]['wpm']:.0f} wpm · first {tests[0]['wpm']:.0f} · "
                      f"best {max(t['wpm'] for t in tests):.0f} ({len(tests)} tests)")
-    weak = analysis.ranked(store.data["keys"], "errors", 6)
+    weak = analysis.ranked(store.keys, "errors", 6)
     if weak:
         lines.append("Most errors " + "  ".join(f"{analysis.char_name(c)} {e:.0%}" for c, e, _, _ in weak))
-    slow = analysis.ranked(store.data["keys"], "speed", 6)
+    slow = analysis.ranked(store.keys, "speed", 6)
     if slow:
         lines.append("Slowest     " + "  ".join(f"{analysis.char_name(c)} {ms:.0f}ms" for c, _, ms, _ in slow))
     if hist:

@@ -43,7 +43,7 @@ SYMBOL_TEMPLATES: Dict[str, Sequence[str]] = {
     "+": ("{n} + {n}", "{x} + {x}", "{x}+{d}", "{w}+{w}"),
     "*": ("{n} * {n}", "{x}*{x}", "*{w}*", "{n}*{x}"),
     "#": ("#{w}", "#{n}"),
-    "'": ("'{w}'", "geht's", "gibt's", "it's", "don't", "{w}'s"),
+    "'": ("'{w}'", "{w}'s"),
     "<": ("{x} < {n}", "<{w}>", "{n} < {n}", "<{x}>"),
     ">": ("{x} > {n}", "<{w}>", "->", "{n} > {n}", "=>"),
     "_": ("{w}_{w}", "_{w}", "{x}_{d}", "__{w}__"),
@@ -61,6 +61,7 @@ SYMBOL_TEMPLATES: Dict[str, Sequence[str]] = {
     ";": ("{w};", "{w}; {w}"),
     "?": ("{W}?", "{w}?"),
     "-": ("{w}-{w}", "-{n}", "{W}-{W}"),
+    "`": ("`{w}`", "`{w}()`", "`{x}`"),
 }
 
 
@@ -156,6 +157,10 @@ class Generator:
         self.langs: Tuple[str, ...] = ("de", "en") if self.language == "mix" else (self.language,)
         self.vocab = tuple(dict.fromkeys(w for lang in self.langs for w in corpus.words(lang)))
         self.markov = _markov(self.langs)
+        self.templates: Dict[str, Tuple[str, ...]] = dict(SYMBOL_TEMPLATES)
+        self.templates["'"] = tuple(SYMBOL_TEMPLATES["'"]) + \
+            (("geht's", "gibt's") if "de" in self.langs else ()) + \
+            (("it's", "don't", "I'm") if "en" in self.langs else ())
         self._pools: Dict[Tuple[FrozenSet[str], Optional[str]], List[str]] = {}
         self._recent: deque = deque(maxlen=6)
 
@@ -251,7 +256,7 @@ class Generator:
         return _PH.sub(sub, tpl)
 
     def _template(self, sym: str, c: _Ctx) -> Optional[str]:
-        tpls = list(SYMBOL_TEMPLATES.get(sym, ()))
+        tpls = list(self.templates.get(sym, ()))
         self.rng.shuffle(tpls)
         for tpl in tpls:
             tok = self._fill(tpl, c)
@@ -345,7 +350,7 @@ class Generator:
                     sym = rng.choice(sym_known)
                 tok = self._template(sym, c)
             if not tok:
-                if c.cap_focus and rng.random() < 0.5:
+                if c.cap_focus and rng.random() < (0.7 if len(c.cap_focus) > 4 else 0.5):
                     tok = self._cap_focus_word(c)
                 else:
                     tok = self._word(c)

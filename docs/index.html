@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Equero · zehn</title>
+<meta name="description" content="zehn — a 10-finger touch-typing trainer for the terminal. brew install equero3008/tap/zehn">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect x='6' y='6' width='88' height='88' rx='20' fill='%23ffaf00'/%3E%3Ctext x='50' y='69' font-size='58' text-anchor='middle' font-family='ui-monospace,Menlo,monospace' font-weight='700' fill='%23111'%3Ez%3C/text%3E%3C/svg%3E">
+<style>
+  :root {
+    --bg: #fafaf7; --fg: #18181b; --muted: #6b6b73; --line: #e2e2dc; --card: #ffffff;
+    --accent: #c27c00;
+    --pinky: #af5f87; --ring: #af8700; --middle: #5f875f; --lindex: #5f87af; --rindex: #875faf;
+    --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #0e0e10; --fg: #ececec; --muted: #9a9aa2; --line: #2a2a30; --card: #17171b; --accent: #ffaf00;
+    }
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg); color: var(--fg); }
+  body {
+    font: 16px/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+    min-height: 100vh; display: grid; place-items: center; padding: 48px 16px;
+  }
+  main { width: 100%; max-width: 540px; }
+
+  .keys { display: flex; gap: 6px; margin-bottom: 32px; }
+  .keys span {
+    width: 34px; height: 34px; border-radius: 7px; display: grid; place-items: center;
+    font: 600 14px/1 var(--mono); color: #fff; position: relative;
+    box-shadow: inset 0 -3px 0 rgba(0, 0, 0, .22);
+  }
+  .keys .gap { width: 14px; box-shadow: none; }
+  .keys .bump::after {
+    content: ""; position: absolute; bottom: 7px; width: 9px; height: 2px; border-radius: 1px;
+    background: rgba(255, 255, 255, .85);
+  }
+  .p { background: var(--pinky); } .r { background: var(--ring); } .m { background: var(--middle); }
+  .li { background: var(--lindex); } .ri { background: var(--rindex); }
+
+  h1 { font-size: clamp(44px, 11vw, 68px); letter-spacing: -0.035em; line-height: 1; margin: 0; }
+  .lead { color: var(--muted); margin: 14px 0 34px; font-size: 17px; }
+  .lead strong { color: var(--fg); font-family: var(--mono); font-weight: 600; }
+
+  .cmd {
+    display: flex; align-items: center; gap: 10px; background: var(--card);
+    border: 1px solid var(--line); border-radius: 12px; padding: 8px 8px 8px 18px;
+  }
+  .cmd code {
+    flex: 1; min-width: 0; overflow-x: auto; white-space: nowrap;
+    font: 15px/1.6 var(--mono); padding: 6px 0; scrollbar-width: none;
+  }
+  .cmd code::before { content: "$ "; color: var(--accent); }
+  .copy {
+    flex: none; font: 600 13px/1 -apple-system, system-ui, sans-serif; color: var(--fg);
+    background: transparent; border: 1px solid var(--line); border-radius: 8px;
+    padding: 9px 12px; cursor: pointer; min-width: 68px;
+  }
+  .copy:hover { border-color: var(--fg); }
+  .note { color: var(--muted); font-size: 14px; margin: 10px 2px 0; }
+
+  .links { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 30px; }
+  .btn {
+    display: inline-flex; align-items: center; gap: 8px; padding: 11px 18px; border-radius: 999px;
+    border: 1px solid var(--line); color: var(--fg); text-decoration: none; font-weight: 600; font-size: 15px;
+  }
+  .btn:hover { border-color: var(--fg); }
+  .btn svg { width: 18px; height: 18px; fill: currentColor; }
+  .btn.coffee { background: #ffdd00; border-color: #ffdd00; color: #111; }
+  .btn.coffee:hover { border-color: #111; }
+  .btn:focus-visible, .copy:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+  footer { margin-top: 56px; color: var(--muted); font-size: 13px; }
+  footer a { color: inherit; }
+</style>
+</head>
+<body>
+<main>
+  <div class="keys" aria-hidden="true">
+    <span class="p">a</span><span class="r">s</span><span class="m">d</span><span class="li bump">f</span>
+    <span class="gap"></span>
+    <span class="ri bump">j</span><span class="m">k</span><span class="r">l</span><span class="p">ö</span>
+  </div>
+
+  <h1>Equero</h1>
+  <p class="lead">I made <strong>zehn</strong>, a 10-finger touch-typing trainer that lives in your terminal.</p>
+
+  <div class="cmd">
+    <code id="cmd">brew install equero3008/tap/zehn</code>
+    <button class="copy" type="button" data-copy="cmd">Copy</button>
+  </div>
+  <p class="note">Then run <code>zehn</code>. Apple German, German PC and US keyboard layouts.</p>
+
+  <div class="links">
+    <a class="btn" href="https://github.com/Equero3008/10finger-cli-trainer">
+      <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+      GitHub
+    </a>
+    <!-- Buy Me a Coffee: put your page URL into href and delete the `hidden` attribute. -->
+    <a class="btn coffee" href="https://buymeacoffee.com/YOUR-NAME" hidden>☕ Buy me a coffee</a>
+  </div>
+
+  <footer>MIT licensed · © 2026 Equero</footer>
+</main>
+<script>
+  document.querySelectorAll("[data-copy]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var text = document.getElementById(btn.dataset.copy).textContent.trim();
+      var done = function (label) {
+        btn.textContent = label;
+        setTimeout(function () { btn.textContent = "Copy"; }, 1600);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(function () { done("Copied"); }, function () { done("Press ⌘C"); });
+      } else {
+        var r = document.createRange();
+        r.selectNodeContents(document.getElementById(btn.dataset.copy));
+        var s = getSelection(); s.removeAllRanges(); s.addRange(r);
+        done("Press ⌘C");
+      }
+    });
+  });
+</script>
+</body>
+</html>

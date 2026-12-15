@@ -49,7 +49,7 @@ def lesson_run(store, lesson: course.Lesson) -> Run:
 
 def smart_run(store) -> Run:
     chars = course.frontier(store).chars
-    weak = analysis.weak_keys(store.data["keys"], chars)
+    weak = analysis.weak_keys(store.keys, chars)
     text = _gen(store).smart_text(chars, weak, _length(store))
     return Run("smart", "Smart practice", text, ref="smart", keys=chars, focus=tuple(weak),
                again=lambda: smart_run(store), again_label="new round")

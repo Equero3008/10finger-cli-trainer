@@ -225,7 +225,7 @@ class TypingScreen(Screen):
         mode = "block mode" if s.mode == "block" else "free mode · ⌫ fixes"
         cv.put(y, cv.w - len(mode) - 2, mode, t.faint)
         if s.started_at is None:
-            msg, attr = "Fingers on A S D F · J K L Ö — the clock starts with your first key", t.accent
+            msg, attr = f"Fingers on {layout.ACTIVE.home_text()} — the clock starts with your first key", t.accent
         elif not s.time_limit and s.idle(now) > IDLE_CAP:
             msg, attr = "paused — just continue typing", t.accent
         elif self.run.mode == "smart" and self.run.focus:

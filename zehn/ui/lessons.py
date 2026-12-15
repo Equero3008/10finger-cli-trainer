@@ -67,7 +67,7 @@ class LessonsScreen(Screen):
         list_w = 66 if wide else min(cv.w - 2, 72)
         x = 1 if wide else (cv.w - list_w) // 2
         cv.put(0, x, "Lessons", t.bold)
-        right = f"{course.passed_count(st)}/{len(course.LESSONS)} passed · ★ {st.stars_total()}/{3 * len(course.LESSONS)}"
+        right = f"{course.passed_count(st)}/{len(course.LESSONS)} passed · ★ {course.stars_total(st)}/{3 * len(course.LESSONS)}"
         cv.put(0, x + list_w - len(right), right, t.dim)
 
         top, bottom = 2, cv.h - (2 if wide else 4)
