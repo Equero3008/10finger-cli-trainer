@@ -1,5 +1,5 @@
-"""The two designs: "classic" (finger colours, block graphics) and "ascii"
-(plain ASCII art, one accent colour). Designed for 256-colour terminals,
+"""The two designs: "ascii" (plain ASCII art, one accent colour; the default)
+and "classic" (finger colours, block graphics). Designed for 256-colour terminals,
 degrades to 8 colours."""
 from __future__ import annotations
 
@@ -69,12 +69,12 @@ class Glyphs:
             self.space, self.prompt, self.ellipsis = "␣", "›", "…"
 
 
-DESIGNS = ("classic", "ascii")
+DESIGNS = ("ascii", "classic")
 
 
 class Theme:
-    def __init__(self, design: str = "classic") -> None:
-        self.design = design if design in DESIGNS else "classic"
+    def __init__(self, design: str = "ascii") -> None:
+        self.design = design if design in DESIGNS else "ascii"
         self.ascii = self.design == "ascii"
         self.g = Glyphs(self.ascii)
         self.color = False

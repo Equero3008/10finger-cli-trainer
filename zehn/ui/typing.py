@@ -12,6 +12,7 @@ from . import keyboard as kb, widgets
 from .app import Screen
 
 TEXT_WIDTH = 72
+HESITATE_SECS = 2.0  # "when stuck" mode: show the keyboard after this long without a key
 KB_MODES = ("always", "hesitate", "never")
 KB_MODE_NAMES = {"always": "always", "hesitate": "when stuck", "never": "hidden"}
 
@@ -127,7 +128,7 @@ class TypingScreen(Screen):
             return True
         recent_wrong = bool(s.last_wrong and now - s.last_wrong[1] < 1.0)
         if mode == "hesitate":
-            return s.started_at is None or s.idle(now) > 1.2 or s.wrong_streak > 0 or recent_wrong
+            return s.started_at is None or s.idle(now) > HESITATE_SECS or s.wrong_streak > 0 or recent_wrong
         return s.wrong_streak >= 3
 
     def draw(self, cv) -> None:

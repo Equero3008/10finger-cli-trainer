@@ -26,7 +26,7 @@ KEYS = [
 ]
 
 
-def run_ui(cols, rows, keys, extra_args=(), settings='{"settings": {"test_seconds": 30}}'):
+def run_ui(cols, rows, keys, extra_args=(), settings='{"settings": {"test_seconds": 30, "design": "classic"}}'):
     with tempfile.TemporaryDirectory() as tmp:
         data = Path(tmp) / "p.json"
         data.write_text(settings, encoding="utf-8")

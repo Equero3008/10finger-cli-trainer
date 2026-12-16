@@ -11,7 +11,7 @@ OPTIONS = [
      {lid: f"{lay.name}. Switches the course, the on-screen keyboard and the finger hints."
       for lid, lay in layout.LAYOUTS.items()}),
     ("design", "Design",
-     [("classic", "Colour"), ("ascii", "ASCII")],
+     [("ascii", "ASCII"), ("classic", "Colour")],
      {"classic": "Finger-coloured key caps and block graphics.",
       "ascii": "Plain ASCII art: boxed keys, one accent colour, red only for mistakes."}),
     ("language", "Practice language",
@@ -36,7 +36,7 @@ OPTIONS = [
     ("keyboard", "On-screen keyboard",
      [("always", "Always"), ("hesitate", "When stuck"), ("never", "Hidden")],
      {"always": "Always visible. Use this while learning new keys.",
-      "hesitate": "Appears after a short hesitation or a mistake. Trains recall.",
+      "hesitate": "Appears after 2 seconds without a key, or right after a mistake. Trains recall.",
       "never": "Hidden; appears only after three mistakes in a row."}),
     ("finger_hint", "Finger hints",
      [(True, "On"), (False, "Off")],

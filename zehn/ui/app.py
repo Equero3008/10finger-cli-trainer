@@ -49,7 +49,7 @@ class App:
     def __init__(self, win, store):
         self.win = win
         self.store = store
-        self.theme = Theme(store.settings.get("design", "classic"))
+        self.theme = Theme(store.settings.get("design", "ascii"))
         self.stack: List[Screen] = []
         self.running = True
         self._toast: Optional[tuple] = None

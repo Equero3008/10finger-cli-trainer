@@ -18,31 +18,13 @@ screen so you never need to look down.
 
 ```
   zehn  Lesson 11 · T Z — index fingers up and in        0:41   17 wpm   97.6 %
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━───────────────────────────────────────────
+[==========================--------------------------------------------------]
 
     ttf jzj ttt zz ftt tt zzj ttt jzz jzj ttf ftf jzz ttt ttt zz ftt ttf
 
     zzj tt jzj hört gut fertig zeigt kraft gast st hört tasse edel kauft
 
-    hat kurz see tage hört zeiger fast alt zahl seite jetzt rger zt keit
-
                      t   left index finger · up-right from F
-
-    ^    1    2    3    4    5    6    7    8    9    0    ß    ´       ⌫
-      ⇥     q    w    e    r    t    z    u    i    o    p    ü    +     ⏎
-      ⇪      a    s    d    f    g    h    j    k    l    ö    ä    #
-     ⇧    <    y    x    c    v    b    n    m    ,    .    -         ⇧
-    fn   ⌃    ⌥     ⌘                                 ⌘    ⌥    ◂    ▴▾   ▸
- Esc pause                                                          block mode
-```
-
-In the terminal every key is coloured by the finger that owns it, the next key
-lights up, keys you haven't learned yet are greyed out, and a wrong key flashes red.
-
-Prefer it plain? The **ASCII design** (Settings → Design, or `zehn --design ascii`) draws
-everything as ASCII art with a single accent colour:
-
-```
  _____ _____ _____ _____ _____ _____ _____ _____ _____ _____ _____ _____ _____ ___________
 |  ^  |  1  |  2  |  3  |  4  |  5  |  6  |  7  |  8  |  9  |  0  |  ß  |  ´  | backspace |
 |_____|_____|_____|_____|_____|_____|_____|_____|_____|_____|_____|_____|_____|___________|
@@ -52,7 +34,15 @@ everything as ASCII art with a single accent colour:
 |__________|_____|_____|_____|_____|_____|_____|_____|_____|_____|_____|_____|_____|______|
 | shift |  <  |  y  |  x  |  c  |  v  |  b  |  n  |  m  |  ,  |  .  |  -  |     shift     |
 |_______|_____|_____|_____|_____|_____|_____|_____|_____|_____|_____|_____|_______________|
+| fn  |ctrl | opt |  cmd  |                                | cmd  | opt |  <  | ^v  |  >  |
+|_____|_____|_____|_______|________________________________|______|_____|_____|_____|_____|
 ```
+
+Plain ASCII art with a single accent colour: the next key lights up in amber, keys
+you haven't learned yet are dimmed, and a wrong key flashes red.
+
+Prefer colours? The **classic design** (Settings → Design → Colour, or
+`zehn --design classic`) colours every key by the finger that owns it.
 
 ## Features
 
@@ -118,12 +108,12 @@ zehn file notes.md   type a text file, part by part
 zehn stats           print a progress summary
 zehn lessons         print the course with your stars
 zehn --layout ID     switch layout: de-mac, de-pc, us-mac, us-pc
-zehn --design ascii  switch to the ASCII design (classic for colours)
+zehn --design NAME   ascii (default) or classic (finger colours)
 ```
 
 While typing: **Esc** pauses (resume, restart with a new text, toggle the keyboard, quit).
 
-Settings (in the menu): keyboard layout, design (colour or ASCII), practice language (Deutsch / English / mixed), block or free
+Settings (in the menu): keyboard layout, design (ASCII or colour), practice language (Deutsch / English / mixed), block or free
 mode, lesson length, goals (relaxed / normal / ambitious), keyboard display
 (always / only when you hesitate / hidden), finger hints, daily goal, speed-test length, sound.
 

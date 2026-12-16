@@ -19,7 +19,7 @@ HISTORY_MAX = 5000
 
 DEFAULT_SETTINGS: Dict[str, Any] = {
     "layout": layout.DEFAULT,  # see layout.LAYOUTS
-    "design": "classic",    # classic | ascii
+    "design": "ascii",      # ascii | classic
     "language": "de",       # de | en | mix
     "error_mode": "block",  # block | free
     "length": "normal",     # short | normal | long
