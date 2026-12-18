@@ -8,8 +8,28 @@ version = "1.2.1"
 description = "10-finger touch-typing trainer for the terminal (Apple German ISO, German PC and US layouts)"
 license = {text = "MIT"}
 readme = "README.md"
+authors = [{name = "Equero"}]
+keywords = ["typing", "touch typing", "typing tutor", "typing trainer", "10 finger", "Zehnfingersystem",
+            "terminal", "tui", "curses", "keyboard", "qwertz", "wpm"]
+classifiers = [
+    "Environment :: Console :: Curses",
+    "Intended Audience :: Education",
+    "Intended Audience :: End Users/Desktop",
+    "Natural Language :: English",
+    "Natural Language :: German",
+    "Operating System :: MacOS",
+    "Operating System :: POSIX",
+    "Programming Language :: Python :: 3",
+    "Topic :: Education",
+]
 requires-python = ">=3.9"
 dependencies = []
+
+[project.urls]
+Homepage = "https://www.enrico-kleffmann.com/zehn/"
+Repository = "https://github.com/Equero3008/zehn"
+Issues = "https://github.com/Equero3008/zehn/issues"
+Funding = "https://buymeacoffee.com/equero"
 
 [project.scripts]
 zehn = "zehn.cli:main"

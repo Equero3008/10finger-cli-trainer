@@ -1,7 +1,7 @@
 # zehn — 10-finger typing trainer for the terminal
 
-`zehn` (German for *ten*) teaches touch typing with all ten fingers. It was built
-for the **Apple German ISO keyboard (QWERTZ)**: umlauts, `ß`, the extra `< >` key,
+`zehn` (German for *ten*) is a free touch-typing tutor for the terminal that teaches
+10-finger typing step by step. It was built for the **Apple German ISO keyboard (QWERTZ)**: umlauts, `ß`, the extra `< >` key,
 the ⌥ layer (`@ € [ ] { } | \ ~`) and dead keys work the way they do on a Mac.
 **German PC** (AltGr) and **US QWERTY** (Mac or PC) layouts are built in too.
 
@@ -9,7 +9,7 @@ the ⌥ layer (`@ € [ ] { } | \ ~`) and dead keys work the way they do on a Ma
 brew install equero3008/tap/zehn
 ```
 
-→ [equero3008.github.io/10finger-cli-trainer](https://equero3008.github.io/10finger-cli-trainer/) ·
+→ [enrico-kleffmann.com/zehn](https://www.enrico-kleffmann.com/zehn/) ·
 ☕ [Buy me a coffee](https://buymeacoffee.com/equero)
 
 It's made for people who already type with their own technique and want to
@@ -86,8 +86,8 @@ brew upgrade zehn              # later, to update
 From source (needs Python 3.9+, nothing else; the macOS one is fine):
 
 ```bash
-git clone git@github.com:Equero3008/10finger-cli-trainer.git
-cd 10finger-cli-trainer
+git clone https://github.com/Equero3008/zehn.git
+cd zehn
 ./bin/zehn                     # run it straight away
 
 # optional: make `zehn` available everywhere
@@ -159,6 +159,14 @@ ZEHN_SEED=1 ./bin/zehn                    # reproducible practice texts
 | `zehn/ui/` | curses screens: home, lessons, typing, results, statistics, settings, guide, texts |
 | `zehn/data/` | word lists and practice sentences |
 | `docs/` | the landing page (GitHub Pages) |
+
+## Auf Deutsch
+
+zehn ist ein kostenloser Tipptrainer fürs Terminal, mit dem du das Zehnfingersystem
+(Tastschreiben) lernst oder neu lernst. Gemacht für die deutsche Apple-Tastatur (QWERTZ, ISO):
+44 kurze Lektionen von der Grundreihe über Umlaute, ß, Zahlen und Sonderzeichen bis zur
+⌥-Ebene, geübt mit deutschen Wörtern und Texten. Das deutsche PC-Layout (AltGr) und US-QWERTY
+sind auch dabei. Installation: `brew install equero3008/tap/zehn`.
 
 ## Support
 
